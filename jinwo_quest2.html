@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SYSTEM — Shadow Monarch Edition</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ===============================
+   DESIGN TOKENS
+================================= */
+:root{
+--system-blue:#00f2ff;
+--level-purple:#bc13fe;
+--penalty-red:#ff0033;
+--shadow-black:#050505;
+--glass-bg:rgba(10,18,28,0.85);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+margin:0;
+height:100%;
+background:radial-gradient(circle at top,#0b1a25,#050505 70%);
+color:white;
+font-family:'Rajdhani',sans-serif;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+/* ===============================
+   BACKGROUND PARTICLES
+================================= */
+#bg-canvas{
+position:fixed;
+inset:0;
+z-index:0;
+}
+
+/* ===============================
+   MAIN WINDOW
+================================= */
+.system-window{
+width:480px;
+padding:30px;
+background:var(--glass-bg);
+backdrop-filter:blur(12px);
+border:2px solid var(--system-blue);
+box-shadow:0 0 40px rgba(0,242,255,0.3);
+clip-path:polygon(0 6%,6% 0,94% 0,100% 6%,100% 94%,94% 100%,6% 100%,0 94%);
+position:relative;
+z-index:5;
+}
+
+h1{
+font-family:'Orbitron';
+font-size:1.3rem;
+border-bottom:1px solid var(--system-blue);
+padding-bottom:10px;
+color:var(--system-blue);
+text-shadow:0 0 12px var(--system-blue);
+}
+
+/* ===============================
+   TOP ACTION BUTTONS
+================================= */
+.top-actions{
+display:flex;
+gap:15px;
+margin-bottom:15px;
+}
+
+.top-actions button{
+flex:1;
+}
+
+/* ===============================
+   LEVEL + XP
+================================= */
+#player-level{
+font-size:0.9rem;
+letter-spacing:2px;
+color:var(--system-blue);
+margin-top:10px;
+}
+
+/* ===============================
+   PROGRESS BAR
+================================= */
+.bar-bg{
+height:10px;
+border:1px solid var(--system-blue);
+margin:18px 0;
+background:rgba(0,242,255,0.1);
+}
+#bar-fill{
+height:100%;
+width:0%;
+background:var(--system-blue);
+box-shadow:0 0 15px var(--system-blue);
+transition:0.5s;
+}
+
+/* ===============================
+   QUEST LIST
+================================= */
+ul{list-style:none;padding:0}
+
+li{
+padding:14px;
+margin-bottom:10px;
+background:rgba(255,255,255,0.05);
+display:flex;
+justify-content:space-between;
+cursor:pointer;
+border-left:3px solid transparent;
+transition:0.3s;
+}
+li:hover{
+background:rgba(0,242,255,0.1);
+border-left-color:var(--system-blue);
+}
+li.completed{
+opacity:0.3;
+text-decoration:line-through;
+pointer-events:none;
+}
+
+/* ===============================
+   BUTTON
+================================= */
+button{
+padding:12px 40px;
+font-family:'Orbitron';
+background:black;
+color:var(--system-blue);
+border:2px solid var(--system-blue);
+cursor:pointer;
+clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+transition:0.3s;
+}
+button:hover{
+background:var(--system-blue);
+color:black;
+box-shadow:0 0 25px var(--system-blue);
+transform:scale(1.05);
+}
+
+/* ===============================
+   MODALS
+================================= */
+.overlay{
+position:fixed;
+inset:0;
+display:none;
+opacity:0;
+transition:0.4s ease;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+backdrop-filter:blur(15px);
+background:rgba(0,0,0,0.9);
+z-index:1000;
+text-align:center;
+}
+
+.huge-text{
+font-family:'Orbitron';
+font-size:3rem;
+letter-spacing:5px;
+}
+
+/* ===============================
+   SHADOW GALLERY
+================================= */
+.gallery-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+margin-top:20px;
+}
+
+.shadow-card{
+padding:15px;
+border-radius:14px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(8px);
+border:1px solid rgba(255,255,255,0.1);
+transition:0.3s;
+}
+
+.shadow-card:hover{
+transform:scale(1.05);
+}
+
+.locked{
+opacity:0.25;
+filter:blur(2px);
+}
+
+.rank-S{border-color:#ffd700;box-shadow:0 0 15px #ffd700}
+.rank-A{border-color:#bc13fe}
+.rank-B{border-color:#00f2ff}
+.rank-C{border-color:#00ff99}
+.rank-D{border-color:#aaa}
+.rank-E{border-color:#555}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="system-window">
+
+<h1>[ DAILY QUEST : BECOME THE MONARCH ]</h1>
+
+<div class="top-actions">
+<button onclick="showQuests()">⚔ QUEST</button>
+<button onclick="openGallery()">🛡 ARMY</button>
+</div>
+
+<p id="player-level">
+LEVEL <span id="level-num">1</span> • XP 
+<span id="xp-num">0</span> /
+<span id="xp-max">500</span>
+</p>
+
+<div class="bar-bg">
+<div id="bar-fill"></div>
+</div>
+
+<ul id="quest-list"></ul>
+
+</div>
+
+<!-- LEVEL UP MODAL -->
+<div id="level-up-modal" class="overlay">
+<h2 id="status-heading" class="huge-text" style="color:var(--level-purple)">
+QUEST CLEARED
+</h2>
+<p id="extraction-msg">THE SHADOWS AWAIT YOUR COMMAND</p>
+<button onclick="startExtraction()">ARISE</button>
+</div>
+
+<!-- GALLERY -->
+<div id="gallery-modal" class="overlay">
+<h2 class="huge-text" style="color:var(--system-blue)">SHADOW ARMY</h2>
+<div id="gallery-list" class="gallery-grid"></div>
+<button onclick="closeGallery()">CLOSE</button>
+</div>
+
+<script>
+
+/* ===============================
+   BACKGROUND PARTICLES
+================================= */
+const bgCanvas=document.getElementById("bg-canvas");
+const bgCtx=bgCanvas.getContext("2d");
+bgCanvas.width=window.innerWidth;
+bgCanvas.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<60;i++){
+particles.push({
+x:Math.random()*bgCanvas.width,
+y:Math.random()*bgCanvas.height,
+size:Math.random()*2+1,
+speed:Math.random()*0.5+0.2
+});
+}
+
+function animateBG(){
+bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+particles.forEach(p=>{
+p.y-=p.speed;
+if(p.y<0)p.y=bgCanvas.height;
+bgCtx.fillStyle="rgba(0,242,255,0.2)";
+bgCtx.beginPath();
+bgCtx.arc(p.x,p.y,p.size,0,Math.PI*2);
+bgCtx.fill();
+});
+requestAnimationFrame(animateBG);
+}
+animateBG();
+
+/* ===============================
+   DATA
+================================= */
+const quests=[
+{id:1,text:"Push-ups 100",xp:100},
+{id:2,text:"Code 2 Hours",xp:300},
+{id:3,text:"Run 5KM",xp:200}
+];
+
+const shadows=[
+{name:"Igris",rank:"S",weight:5},
+{name:"Beru",rank:"S",weight:5},
+{name:"Tank",rank:"A",weight:10},
+{name:"Iron",rank:"B",weight:20},
+{name:"Tusk",rank:"A",weight:10},
+{name:"Jima",rank:"C",weight:30},
+{name:"Greed",rank:"B",weight:20},
+{name:"Unnamed Shadow",rank:"E",weight:40}
+];
+
+let level=Number(localStorage.getItem("level"))||1;
+let totalXP=Number(localStorage.getItem("xp"))||0;
+let collection=JSON.parse(localStorage.getItem("collection"))||[];
+let daily=JSON.parse(localStorage.getItem("daily"))||{};
+
+function today(){return new Date().toDateString()}
+
+/* ===============================
+   INIT
+================================= */
+function init(){
+const list=document.getElementById("quest-list");
+list.innerHTML="";
+quests.forEach(q=>{
+const done=daily[q.id]===today();
+const li=document.createElement("li");
+li.innerHTML=`<span>${q.text}</span><span>+${q.xp} XP</span>`;
+if(done){li.classList.add("completed")}
+else{li.onclick=()=>completeQuest(q.id)}
+list.appendChild(li);
+});
+updateUI();
+}
+init();
+
+/* ===============================
+   COMPLETE QUEST
+================================= */
+function completeQuest(id){
+const quest=quests.find(q=>q.id===id);
+daily[id]=today();
+localStorage.setItem("daily",JSON.stringify(daily));
+
+totalXP+=quest.xp;
+let maxXP=level*500;
+
+if(totalXP>=maxXP){
+totalXP-=maxXP;
+level++;
+}
+
+localStorage.setItem("level",level);
+localStorage.setItem("xp",totalXP);
+
+init();
+
+if(quests.every(q=>daily[q.id]===today())){
+setTimeout(()=>{
+const modal=document.getElementById("level-up-modal");
+modal.style.display="flex";
+setTimeout(()=>modal.style.opacity="1",10);
+},600);
+}
+}
+
+/* ===============================
+   UPDATE UI
+================================= */
+function updateUI(){
+document.getElementById("level-num").innerText=level;
+document.getElementById("xp-num").innerText=totalXP;
+
+let maxXP=level*500;
+document.getElementById("xp-max").innerText=maxXP;
+
+let percent=Math.min((totalXP/maxXP)*100,100);
+document.getElementById("bar-fill").style.width=percent+"%";
+}
+
+/* ===============================
+   SHADOW EXTRACTION
+================================= */
+function getRandomShadow(){
+const total=shadows.reduce((a,b)=>a+b.weight,0);
+let rand=Math.random()*total;
+for(let s of shadows){
+if(rand<s.weight)return s;
+rand-=s.weight;
+}
+}
+
+function startExtraction(){
+const shadow=getRandomShadow();
+
+if(!collection.find(s=>s.name===shadow.name)){
+collection.push(shadow);
+localStorage.setItem("collection",JSON.stringify(collection));
+}
+
+document.getElementById("status-heading").innerText="SHADOW ACQUIRED";
+document.getElementById("status-heading").style.color=
+shadow.rank==="S"?"#ffd700":"var(--system-blue)";
+
+document.getElementById("extraction-msg").innerHTML=
+`${shadow.name} — ${shadow.rank}-Rank`;
+
+setTimeout(()=>location.reload(),4000);
+}
+
+/* ===============================
+   GALLERY
+================================= */
+function openGallery(){
+const grid=document.getElementById("gallery-list");
+grid.innerHTML="";
+shadows.forEach(s=>{
+const unlocked=collection.find(c=>c.name===s.name);
+const card=document.createElement("div");
+card.className="shadow-card rank-"+s.rank;
+if(!unlocked)card.classList.add("locked");
+card.innerHTML=unlocked?
+`<strong>${s.name}</strong><br>${s.rank}-Rank`
+:`???`;
+grid.appendChild(card);
+});
+const modal=document.getElementById("gallery-modal");
+modal.style.display="flex";
+setTimeout(()=>modal.style.opacity="1",10);
+}
+
+function closeGallery(){
+const modal=document.getElementById("gallery-modal");
+modal.style.opacity="0";
+setTimeout(()=>modal.style.display="none",300);
+}
+
+function showQuests(){
+closeGallery();
+}
+
+</script>
+
+</body>
+</html>
