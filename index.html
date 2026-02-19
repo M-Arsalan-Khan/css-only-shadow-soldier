@@ -2,276 +2,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <title>3D Dragon Carousel</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shadow Monarch System v3.0</title>
-    <style>
-        /* MASTER MONARCH SYSTEM CSS
-           Features: 3D Carousel, System Scanner, Glitch Text, Floor Reflection
-        */
-        @import url('https://fonts.cdnfonts.com/css/ica-rubrik-black');
-        @import url('https://fonts.cdnfonts.com/css/poppins');
 
-        :root {
-            --card-width: 180px;
-            --card-height: 250px;
-            --radius: 380px; 
-            --rotation-speed: 25s;
-            --mana-cyan: #00f2ff;
-            --mana-purple: #bc13fe;
-            --bg-dark: #020202;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            background: var(--bg-dark);
-            color: white;
-            font-family: 'Poppins', sans-serif;
-            overflow: hidden;
-            height: 100vh;
-        }
-
-        .hero {
-            width: 100%;
-            height: 100vh;
-            display: flex;
-            flex-direction: column; 
-            justify-content: space-around; 
-            align-items: center;
-            perspective: 1200px;
-            background: radial-gradient(circle at center, #0a1b25 0%, #020202 100%);
-            position: relative;
-            padding: 40px 0;
-        }
-
-        /* --- THE 3D ENGINE & SCANNER --- */
-        .carousel {
-            position: relative;
-            width: var(--card-width);
-            height: var(--card-height);
-            transform-style: preserve-3d;
-            z-index: 5;
-            -webkit-box-reflect: below 20px linear-gradient(transparent, transparent, rgba(0, 0, 0, 0.3));
-        }
-
-        /* THE SCANNER LINE */
-        .carousel::after {
-            content: "";
-            position: absolute;
-            left: -150px; right: -150px; height: 2px;
-            background: var(--mana-cyan);
-            box-shadow: 0 0 15px var(--mana-cyan), 0 0 30px var(--mana-cyan);
-            z-index: 20;
-            opacity: 0.6;
-            pointer-events: none;
-            animation: scanMove 4s ease-in-out infinite;
-        }
-
-        @keyframes scanMove {
-            0% { top: 0%; opacity: 0; }
-            10% { opacity: 0.8; }
-            50% { top: 100%; opacity: 0.8; }
-            90% { opacity: 0.8; }
-            100% { top: 0%; opacity: 0; }
-        }
-
-        .carousel-track {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            transform-style: preserve-3d;
-            animation: rotateCarousel var(--rotation-speed) linear infinite;
-        }
-
-        .carousel:hover .carousel-track {
-            animation-play-state: paused;
-        }
-
-        @keyframes rotateCarousel {
-            from { transform: rotateY(0deg); }
-            to { transform: rotateY(360deg); }
-        }
-
-        /* --- THE SHADOW CARDS --- */
-        .card {
-            position: absolute;
-            width: var(--card-width);
-            height: var(--card-height);
-            left: 0; top: 0;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid rgba(0, 242, 255, 0.2);
-            background: #000;
-            backface-visibility: hidden; 
-            transition: all 0.4s ease;
-            filter: drop-shadow(0 0 10px rgba(188, 19, 254, 0.3));
-        }
-
-        /* Precision 10-Card Positioning */
-        .card:nth-child(1)  { transform: rotateY(0deg) translateZ(var(--radius)); }
-        .card:nth-child(2)  { transform: rotateY(36deg) translateZ(var(--radius)); }
-        .card:nth-child(3)  { transform: rotateY(72deg) translateZ(var(--radius)); }
-        .card:nth-child(4)  { transform: rotateY(108deg) translateZ(var(--radius)); }
-        .card:nth-child(5)  { transform: rotateY(144deg) translateZ(var(--radius)); }
-        .card:nth-child(6)  { transform: rotateY(180deg) translateZ(var(--radius)); }
-        .card:nth-child(7)  { transform: rotateY(216deg) translateZ(var(--radius)); }
-        .card:nth-child(8)  { transform: rotateY(252deg) translateZ(var(--radius)); }
-        .card:nth-child(9)  { transform: rotateY(288deg) translateZ(var(--radius)); }
-        .card:nth-child(10) { transform: rotateY(324deg) translateZ(var(--radius)); }
-
-        .card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.7;
-            transition: 0.5s;
-        }
-
-        /* DATA OVERLAY FROM PYTHON SCRAPER */
-        .card-overlay {
-            position: absolute;
-            bottom: 0; width: 100%;
-            padding: 15px;
-            background: linear-gradient(transparent, rgba(0,0,0,0.9));
-            text-align: left;
-        }
-
-        .card-overlay .rank {
-            font-size: 0.7rem;
-            color: var(--mana-cyan);
-            letter-spacing: 2px;
-            margin-bottom: 2px;
-        }
-
-        .card-overlay .name {
-            font-size: 1rem;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        /* --- SYSTEM TEXTS --- */
-        .hero-content {
-            width: 100%;
-            text-align: center;
-            z-index: 10;
-        }
-
-        .hero-content h1 {
-            font-family: 'ICA Rubrik', sans-serif;
-            font-size: 4.5rem;
-            letter-spacing: 12px;
-            color: #fff;
-            text-transform: uppercase;
-            position: relative;
-            display: inline-block;
-            text-shadow: 0 0 15px var(--mana-cyan);
-            animation: jitter 4s infinite;
-        }
-
-        .info h2 {
-            font-size: 1.2rem;
-            letter-spacing: 6px;
-            color: var(--mana-cyan);
-            text-transform: uppercase;
-            text-shadow: 0 0 10px var(--mana-purple);
-            opacity: 0.8;
-        }
-
-        /* GLITCH ANIMATION */
-        @keyframes jitter {
-            0% { transform: translate(0); }
-            1% { transform: translate(-3px, 1px); }
-            2% { transform: translate(3px, -1px); }
-            3% { transform: translate(0); }
-        }
-
-        .hero-content h1::before, .hero-content h1::after {
-            content: "Shadow Soldiers"; 
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-        }
-
-        .hero-content h1::before {
-            left: 4px; text-shadow: -3px 0 var(--mana-purple);
-            clip: rect(44px, 999px, 56px, 0);
-            animation: glitch-layer-1 3s infinite linear alternate-reverse;
-        }
-
-        .hero-content h1::after {
-            left: -4px; text-shadow: 2px 0 var(--mana-cyan);
-            clip: rect(10px, 999px, 30px, 0);
-            animation: glitch-layer-2 2s infinite linear alternate-reverse;
-        }
-
-        @keyframes glitch-layer-1 { 0% { clip: rect(15px, 999px, 30px, 0); } 100% { clip: rect(30px, 999px, 50px, 0); } }
-        @keyframes glitch-layer-2 { 0% { clip: rect(40px, 999px, 55px, 0); } 100% { clip: rect(20px, 999px, 40px, 0); } }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <section class="hero">
-    
-    <div class="hero-content">
-        <h1>Shadow Soldiers</h1>
-    </div>
 
     <div class="carousel">
-        <div class="carousel-track" id="main-track">
-            <div class="card"><img src="images/bellion.jpg"></div>
-            <div class="card"><img src="images/beru.jpg"></div>
-            <div class="card"><img src="images/igris.jpg"></div>
-            <div class="card"><img src="images/tusk.jpg"></div>
-            <div class="card"><img src="images/kamish.jpg"></div>
-            <div class="card"><img src="images/tank.jpg"></div>
-            <div class="card"><img src="images/jima.jpg"></div>
-            <div class="card"><img src="images/greed.jpg"></div>
-            <div class="card"><img src="images/kaisel.jpg"></div>
-            <div class="card"><img src="images/iron.jpg"></div>
+        <div class="carousel-track">
+            <!-- 10 Images -->
+            <div class="card"><img src="images/Bellion.jpg" alt="Dragon 1"></div>
+            <div class="card"><img src="images/beru.jpg" alt="Dragon 2"></div>
+            <div class="card"><img src="images/igris.jpg" alt="Dragon 3"></div>
+            <div class="card"><img src="images/tusk.jpg" alt="Dragon 4"></div>
+            <div class="card"><img src="images/kamish.jpg" alt="Dragon 5"></div>
+            <div class="card"><img src="images/Tank.jpg" alt="Dragon 6"></div>
+            <div class="card"><img src="images/jima.jpg" alt="Dragon 7"></div>
+            <div class="card"><img src="images/Greed.jpg" alt="Dragon 8"></div>
+            <div class="card"><img src="images/Kaisel.jpg" alt="Dragon 9"></div>
+            <div class="card"><img src="images/iron.jpg" alt="Dragon 10"></div>
         </div>
     </div>
 
-    <div class="info">
-        <h2 id="system-status">System Rank: S-Class</h2>
+    <div class="hero-content">
+        <h1>Shadow Soldiers</h1>
+
+        <div class="info">
+            <h2>Jinwo Shadow Collection</h2>
+            <p>Pure CSS 3D rotating image gallery.</p>
+        </div>
     </div>
 
 </section>
-
-<script>
-    /* THE SYSTEM BRIDGE
-       This script fetches data from the shadow_army.json 
-       generated by your Python Beru Scraper.
-    */
-    async function extractShadows() {
-        try {
-            const response = await fetch('shadow_army.json');
-            const data = await response.json();
-            const cards = document.querySelectorAll('.card');
-            const statusText = document.getElementById('system-status');
-
-            statusText.innerText = "[ EXTRACTING DATA FROM BERU... ]";
-
-            setTimeout(() => {
-                data.forEach((shadow, index) => {
-                    if(cards[index]) {
-                        cards[index].innerHTML = `
-                            <img src="images/${shadow.name.toLowerCase()}.jpg" alt="${shadow.name}">
-                            <div class="card-overlay">
-                                <p class="rank">${shadow.rank}</p>
-                                <h3 class="name">${shadow.name}</h3>
-                            </div>
-                        `;
-                    }
-                });
-                statusText.innerText = "System Status: Online [10 Shadows Extracted]";
-            }, 2000); // 2-second delay to look like the system is "loading"
-        } catch (e) {
-            console.log("No JSON found yet. Run your Python script first!");
-        }
-    }
-
-    // Run extraction on load
-    window.onload = extractShadows;
-</script>
 
 </body>
 </html>
